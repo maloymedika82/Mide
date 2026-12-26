@@ -1,6 +1,8 @@
 import { UPCOMPUTER_THEME_ID } from "./upcomputerTheme.ts";
+import { WINTER_KITTENS_THEME_ID } from "./winterKittensTheme.ts";
 
 export { UPCOMPUTER_THEME, UPCOMPUTER_THEME_ID } from "./upcomputerTheme.ts";
+export { WINTER_KITTENS_THEME, WINTER_KITTENS_THEME_ID } from "./winterKittensTheme.ts";
 
 export const BUILT_IN_THEME_IDS = ["t3-chat", "grove", "ocean", "ember", "iris"] as const;
 
@@ -15,6 +17,7 @@ export const RESERVED_THEME_IDS: ReadonlySet<string> = new Set([
   "dark",
   ...BUILT_IN_THEME_IDS,
   UPCOMPUTER_THEME_ID,
+  WINTER_KITTENS_THEME_ID,
   "t3-chat-dark",
   "t3-grove",
   "t3-ocean",

@@ -9,6 +9,7 @@ import "../../homeDashboard/PixelMascot.css";
 export function SidebarWinterZone() {
   return (
     <div
+      data-winter-zone="true"
       data-pixel-snow-panel="true"
       className="mx-2 my-1 rounded-xl border border-border/50 bg-background/20 px-2 py-1.5"
     >

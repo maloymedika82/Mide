@@ -2,34 +2,48 @@ import { useState } from "react";
 import { T } from "gt-react";
 import { Button } from "../ui/button";
 
+export type ModelSourceFilter = "all" | "natbox" | "anymodel";
+
 export function isNatboxModel(model: { driverKind: string; slug: string }) {
-  // This installation routes OpenCode's openai provider through Natbox.
-  return model.driverKind === "opencode" && model.slug.startsWith("openai/");
+  return (
+    model.driverKind === "opencode" &&
+    (model.slug.startsWith("openai/") || model.slug.startsWith("natbox/"))
+  );
 }
 
-export function useNatboxModelFilter(environmentId: string | null) {
-  const key = `upcomputer.model-picker.natbox.v1:${environmentId ?? "local"}`;
-  const [onlyNatbox, setOnlyNatbox] = useState(() => {
+export function isAnyModel(model: { driverKind: string; slug: string }) {
+  return model.driverKind === "opencode" && model.slug.startsWith("anymodel/");
+}
+
+export function useModelSourceFilter(environmentId: string | null) {
+  const scope = environmentId ?? "local";
+  const key = `upcomputer.model-picker.source.v1:${scope}`;
+  const legacyKey = `upcomputer.model-picker.natbox.v1:${scope}`;
+  const [source, setSource] = useState<ModelSourceFilter>(() => {
     try {
-      return localStorage.getItem(key) === "true";
+      const stored = localStorage.getItem(key);
+      if (stored === "natbox" || stored === "anymodel" || stored === "all") return stored;
+      return localStorage.getItem(legacyKey) === "true" ? "natbox" : "all";
     } catch {
-      return false;
+      return "all";
     }
   });
-  const select = (value: boolean) => {
-    setOnlyNatbox(value);
+  const select = (value: ModelSourceFilter) => {
+    setSource(value);
     try {
-      localStorage.setItem(key, String(value));
+      localStorage.setItem(key, value);
     } catch {
       // Filtering still works if browser storage is unavailable.
     }
   };
-  return { onlyNatbox, select };
+  return { source, select };
 }
 
 export function NatboxModelFilter(props: {
-  onlyNatbox: boolean;
-  onSelect: (value: boolean) => void;
+  source: ModelSourceFilter;
+  canFilterNatbox: boolean;
+  canFilterAnyModel: boolean;
+  onSelect: (value: ModelSourceFilter) => void;
 }) {
   return (
     <div
@@ -39,20 +53,31 @@ export function NatboxModelFilter(props: {
       <Button
         type="button"
         size="compact"
-        variant={props.onlyNatbox ? "ghost" : "secondary"}
-        aria-pressed={!props.onlyNatbox}
-        onClick={() => props.onSelect(false)}
+        variant={props.source === "all" ? "secondary" : "ghost"}
+        aria-pressed={props.source === "all"}
+        onClick={() => props.onSelect("all")}
       >
         <T>All APIs</T>
       </Button>
       <Button
         type="button"
         size="compact"
-        variant={props.onlyNatbox ? "secondary" : "ghost"}
-        aria-pressed={props.onlyNatbox}
-        onClick={() => props.onSelect(true)}
+        variant={props.source === "natbox" ? "secondary" : "ghost"}
+        aria-pressed={props.source === "natbox"}
+        disabled={!props.canFilterNatbox}
+        onClick={() => props.onSelect("natbox")}
       >
         <T>Natbox only</T>
+      </Button>
+      <Button
+        type="button"
+        size="compact"
+        variant={props.source === "anymodel" ? "secondary" : "ghost"}
+        aria-pressed={props.source === "anymodel"}
+        disabled={!props.canFilterAnyModel}
+        onClick={() => props.onSelect("anymodel")}
+      >
+        <T>AnyModel only</T>
       </Button>
     </div>
   );

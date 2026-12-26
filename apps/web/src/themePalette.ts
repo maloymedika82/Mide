@@ -19,6 +19,7 @@ import {
   RESERVED_THEME_IDS,
   THEME_COLOR_ROLES,
   UPCOMPUTER_THEME,
+  WINTER_KITTENS_THEME,
   type ThemeAppearance,
   type ThemeColorRole,
   type ThemeColors,
@@ -45,6 +46,7 @@ export {
   T3_CHAT_THEME,
   THEME_COLOR_ROLES,
   UPCOMPUTER_THEME,
+  WINTER_KITTENS_THEME,
 };
 export type { ThemeAppearance, ThemeColorRole, ThemeColors, ThemeDefinition, ThemeVariants };
 
@@ -1243,6 +1245,7 @@ export function updateThemeColorFamily(
 
 const BUILT_IN_THEME_DEFINITIONS: ReadonlyArray<ThemeDefinition> = [
   UPCOMPUTER_THEME,
+  WINTER_KITTENS_THEME,
   ...BUILT_IN_THEMES,
 ];
 

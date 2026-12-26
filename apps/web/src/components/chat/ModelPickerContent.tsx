@@ -30,7 +30,12 @@ import {
 import { ChevronRightIcon } from "lucide-react";
 import { ModelListRow } from "./ModelListRow";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
-import { NatboxModelFilter, isNatboxModel, useNatboxModelFilter } from "./NatboxModelFilter";
+import {
+  NatboxModelFilter,
+  isAnyModel,
+  isNatboxModel,
+  useModelSourceFilter,
+} from "./NatboxModelFilter";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
 import { getProviderStatusMessage, hasProviderSetup } from "./ProviderStatusBanner";
 import {
@@ -389,7 +394,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     onOpenProviderSetup,
   } = props;
   const [searchQuery, setSearchQuery] = useState("");
-  const natboxFilter = useNatboxModelFilter(props.environmentId);
+  const modelSourceFilter = useModelSourceFilter(props.environmentId);
   const modelListRef = useRef<LegendListRef | null>(null);
   const pickerContentRef = useRef<HTMLDivElement>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes this picker's mount to global keydown handlers
@@ -703,13 +708,27 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   const canFilterNatbox = flatModels.some(
     (model) => isNatboxModel(model) && matchesLockedProvider(model),
   );
-  const onlyNatbox = natboxFilter.onlyNatbox && canFilterNatbox;
-  const showSidebar = !onlyNatbox && !isSearching && sidebarInstanceEntries.length > 0;
+  const canFilterAnyModel = flatModels.some(
+    (model) => isAnyModel(model) && matchesLockedProvider(model),
+  );
+  const sourceFilter =
+    (modelSourceFilter.source === "natbox" && canFilterNatbox) ||
+    (modelSourceFilter.source === "anymodel" && canFilterAnyModel)
+      ? modelSourceFilter.source
+      : "all";
+  const isSourceFiltered = sourceFilter !== "all";
+  const matchesSourceFilter = (model: ModelPickerItem) =>
+    sourceFilter === "natbox"
+      ? isNatboxModel(model)
+      : sourceFilter === "anymodel"
+        ? isAnyModel(model)
+        : true;
+  const showSidebar = !isSourceFiltered && !isSearching && sidebarInstanceEntries.length > 0;
   const instanceOrder = instanceEntries.map((entry) => entry.instanceId);
 
   const filteredModels = (() => {
-    let result = onlyNatbox
-      ? flatModels.filter((model) => isNatboxModel(model) && matchesLockedProvider(model))
+    let result = isSourceFiltered
+      ? flatModels.filter((model) => matchesSourceFilter(model) && matchesLockedProvider(model))
       : flatModels;
 
     if (searchQuery.trim()) {
@@ -726,7 +745,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       }));
     }
 
-    if (onlyNatbox) {
+    if (isSourceFiltered) {
       return sortProviderModelItems(result, {
         favoriteModelKeys: favoritesSet,
         groupFavorites: true,
@@ -755,7 +774,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   })();
 
   const legacySection = (() => {
-    if (onlyNatbox || isSearching || selectedInstanceId === "favorites") {
+    if (isSourceFiltered || isSearching || selectedInstanceId === "favorites") {
       return null;
     }
     const currentModels: ModelPickerItem[] = [];
@@ -780,7 +799,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   // backend as a collapsible heading. Search and Favorites stay flat.
   const subProviderSections = (() => {
     const subProviders =
-      onlyNatbox || isSearching || selectedInstanceId === "favorites"
+      isSourceFiltered || isSearching || selectedInstanceId === "favorites"
         ? undefined
         : subProvidersByInstance.get(selectedInstanceId);
     if (!subProviders || selectedInstanceId === "favorites") return null;
@@ -1068,11 +1087,13 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               showSidebar && "border-l border-border/70",
             )}
           >
-            {canFilterNatbox && (
+            {(canFilterNatbox || canFilterAnyModel) && (
               <NatboxModelFilter
-                onlyNatbox={onlyNatbox}
+                source={sourceFilter}
+                canFilterNatbox={canFilterNatbox}
+                canFilterAnyModel={canFilterAnyModel}
                 onSelect={(value) => {
-                  natboxFilter.select(value);
+                  modelSourceFilter.select(value);
                   setSearchQuery("");
                   highlightedModelKeyRef.current = null;
                   focusSearchInput();

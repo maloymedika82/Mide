@@ -1,4 +1,8 @@
-import { BUILT_IN_THEMES, UPCOMPUTER_THEME } from "@t3tools/shared/themePalettes";
+import {
+  BUILT_IN_THEMES,
+  UPCOMPUTER_THEME,
+  WINTER_KITTENS_THEME,
+} from "@t3tools/shared/themePalettes";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { MonitorIcon, MoonIcon, PaletteIcon, SunIcon } from "lucide-react";
 
@@ -45,7 +49,13 @@ function useThemeCards() {
   const seen = new Set<string>();
   return [
     ...STANDARD_THEME_CARDS.map((card) => ({ ...card, id: null })),
-    ...[UPCOMPUTER_THEME, ...BUILT_IN_THEMES, ...customThemes, ...environmentThemes]
+    ...[
+      UPCOMPUTER_THEME,
+      WINTER_KITTENS_THEME,
+      ...BUILT_IN_THEMES,
+      ...customThemes,
+      ...environmentThemes,
+    ]
       .filter((definition) => {
         if (seen.has(definition.id)) return false;
         seen.add(definition.id);

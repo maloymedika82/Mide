@@ -19,12 +19,15 @@
     transform: translateY(-2px);
   }
 }
-[data-pixel-snow-panel="true"] {
+html:not([data-theme-id="winter-kittens"]) [data-winter-zone="true"] {
+  display: none;
+}
+html[data-theme-id="winter-kittens"] [data-pixel-snow-panel="true"] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
 }
-[data-pixel-snow-panel="true"]::after {
+html[data-theme-id="winter-kittens"] [data-pixel-snow-panel="true"]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -39,7 +42,12 @@
     31px 27px;
   animation: maloy-pixel-snow-drift 7s linear infinite;
 }
-[data-track="composer.send"] {
+[data-thread-blob] {
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme-id="winter-kittens"] [data-track="composer.send"] {
   border: 1px solid rgb(255 255 255 / 18%) !important;
   background: #090b10 !important;
   color: #fff !important;
@@ -47,13 +55,13 @@
     0 2px 0 #000,
     inset 0 1px 0 rgb(255 255 255 / 14%) !important;
 }
-[data-track="composer.send"]:enabled:hover {
+html[data-theme-id="winter-kittens"] [data-track="composer.send"]:enabled:hover {
   animation: maloy-pixel-arrow-pulse 0.55s steps(2, end) infinite;
   box-shadow:
     0 2px 0 #000,
     0 0 0 2px rgb(224 36 94 / 34%) !important;
 }
-[data-track="composer.send"]:disabled {
+html[data-theme-id="winter-kittens"] [data-track="composer.send"]:disabled {
   background: #242832 !important;
   color: #818997 !important;
 }
@@ -103,8 +111,8 @@
     8px 3px 0 #fff;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-pixel-snow-panel="true"]::after,
-  [data-track="composer.send"]:enabled:hover {
+  html[data-theme-id="winter-kittens"] [data-pixel-snow-panel="true"]::after,
+  html[data-theme-id="winter-kittens"] [data-track="composer.send"]:enabled:hover {
     animation: none;
   }
 }

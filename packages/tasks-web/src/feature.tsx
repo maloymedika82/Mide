@@ -98,9 +98,11 @@ function BotMentionNotificationCardSlot(props: ExperimentalWebNotificationCardPr
 
 function SidebarBots() {
   return (
-    <Suspense fallback={<RememberedBotChatsHold />}>
-      <LazySidebarBots />
-    </Suspense>
+    <div hidden>
+      <Suspense fallback={<RememberedBotChatsHold />}>
+        <LazySidebarBots />
+      </Suspense>
+    </div>
   );
 }
 

@@ -29,6 +29,30 @@ const models = [
     },
   },
   {
+    slug: "natbox/gpt-6-sol",
+    name: "Sol 6",
+    isCustom: false,
+  },
+  {
+    slug: "anymodel/nova",
+    name: "Any Nova",
+    isCustom: false,
+    capabilities: {
+      optionDescriptors: [
+        {
+          id: "effort",
+          label: "Reasoning",
+          type: "select" as const,
+          currentValue: "low",
+          options: [
+            { id: "low", label: "Low" },
+            { id: "high", label: "High" },
+          ],
+        },
+      ],
+    },
+  },
+  {
     slug: "other/opus",
     name: "Opus 5.5",
     isCustom: false,
@@ -90,6 +114,7 @@ function Picker({
 }
 
 it("commits the searched model and its supported effort in a single selection", async () => {
+  localStorage.removeItem("upcomputer.model-picker.source.v1:local");
   localStorage.removeItem("upcomputer.model-picker.natbox.v1:local");
   const onSelect = vi.fn();
   await using screen = await render(<Picker onSelect={onSelect} />);
@@ -156,7 +181,10 @@ it("drags from the trigger to a model's last effort and commits only on release"
   ]);
 });
 
-it("keeps the Natbox filter, supports keyboard levels and cancels with Escape", async () => {
+it("keeps source filters, searches inside AnyModel and cancels with Escape", async () => {
+  const key = "upcomputer.model-picker.source.v1:local";
+  localStorage.removeItem(key);
+  localStorage.removeItem("upcomputer.model-picker.natbox.v1:local");
   const onSelect = vi.fn();
   await using screen = await render(<Picker onSelect={onSelect} />);
   await screen.getByRole("button", { name: "Choose model", exact: true }).click();
@@ -164,6 +192,7 @@ it("keeps the Natbox filter, supports keyboard levels and cancels with Escape", 
   await expect
     .element(page.getByRole("option", { name: "Opus 5.5", exact: true }))
     .not.toBeInTheDocument();
+  await expect.element(page.getByRole("option", { name: "Sol 6", exact: true })).toBeVisible();
   await act(() => {
     document.querySelector<HTMLInputElement>('input[aria-label="Reasoning for Astra 6"]')!.focus();
   });
@@ -171,11 +200,23 @@ it("keeps the Natbox filter, supports keyboard levels and cancels with Escape", 
   expect(onSelect).toHaveBeenCalledExactlyOnceWith(instanceId, "openai/gpt-6", [
     { id: "variant", value: "high" },
   ]);
-  // Reopen to check cancellation separately.
+  // Reopen to verify persistence and search within the other source.
+  await screen.getByRole("button", { name: "Choose model", exact: true }).click();
+  onSelect.mockClear();
+  await expect
+    .element(page.getByRole("button", { name: "Natbox only", exact: true }))
+    .toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "AnyModel only", exact: true }).click();
+  await page.getByPlaceholder("Model and level, e.g. opus high").fill("nova high");
+  await userEvent.keyboard("{Enter}");
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(instanceId, "anymodel/nova", [
+    { id: "effort", value: "high" },
+  ]);
   await screen.getByRole("button", { name: "Choose model", exact: true }).click();
   onSelect.mockClear();
   await userEvent.keyboard("{Escape}");
   expect(onSelect).not.toHaveBeenCalled();
+  localStorage.removeItem(key);
   localStorage.removeItem("upcomputer.model-picker.natbox.v1:local");
 });
 

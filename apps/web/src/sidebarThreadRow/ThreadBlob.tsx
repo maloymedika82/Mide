@@ -1,3 +1,4 @@
+/* oxlint-disable shadcn/no-unknown-classes -- The blob animation hooks are defined in ThreadBlob.css. */
 import type { CSSProperties } from "react";
 import "./ThreadBlob.css";
 
@@ -48,11 +49,11 @@ export function ThreadBlob({
       }
     >
       <path
-        className="[&.thread-blob-body]"
+        className="thread-blob-body"
         d={silhouettes[appearance % silhouettes.length]}
         fill="var(--blob-color)"
       />
-      <g className="[&.thread-blob-eyes]" fill="currentColor">
+      <g className="thread-blob-eyes" fill="currentColor">
         <circle cx="7.4" cy="9.4" r="1.1" />
         <circle cx="12.6" cy="9.4" r="1.1" />
       </g>

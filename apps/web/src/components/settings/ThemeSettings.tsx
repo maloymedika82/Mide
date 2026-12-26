@@ -28,6 +28,7 @@ import {
   IRIS_THEME,
   OCEAN_THEME,
   UPCOMPUTER_THEME,
+  WINTER_KITTENS_THEME,
 } from "../../themePalette";
 import {
   AlertDialog,
@@ -58,6 +59,7 @@ import { T, useGT } from "gt-react";
 
 const MAINTAINER_THEMES: ReadonlyArray<ThemeDefinition> = [
   UPCOMPUTER_THEME,
+  WINTER_KITTENS_THEME,
   T3_CHAT_THEME,
   GROVE_THEME,
   OCEAN_THEME,

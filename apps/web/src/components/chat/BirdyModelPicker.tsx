@@ -16,7 +16,12 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { getTriggerDisplayModelName, type ModelEsque } from "./providerIconUtils";
-import { NatboxModelFilter, isNatboxModel, useNatboxModelFilter } from "./NatboxModelFilter";
+import {
+  NatboxModelFilter,
+  isAnyModel,
+  isNatboxModel,
+  useModelSourceFilter,
+} from "./NatboxModelFilter";
 import "./BirdyEffortSnow.css";
 import {
   birdyLevels,
@@ -57,7 +62,7 @@ export function BirdyModelPicker(props: {
   const [rowGesture, setRowGesture] = useState<BirdyGesture | null>(null);
   const gesture = rowGesture ?? props.gesture;
   const root = useRef<HTMLDivElement>(null);
-  const natbox = useNatboxModelFilter(props.environmentId);
+  const modelSourceFilter = useModelSourceFilter(props.environmentId);
   const entries = props.instanceEntries.filter(isProviderInstancePickerReady);
   const allModels = entries.flatMap((entry) =>
     (props.modelOptionsByInstance.get(entry.instanceId) ?? [])
@@ -97,9 +102,19 @@ export function BirdyModelPicker(props: {
       }),
   );
   const canFilterNatbox = allModels.some((model) => isNatboxModel(model) && !model.disabled);
-  const onlyNatbox = canFilterNatbox && natbox.onlyNatbox;
+  const canFilterAnyModel = allModels.some((model) => isAnyModel(model) && !model.disabled);
+  const sourceFilter =
+    (modelSourceFilter.source === "natbox" && canFilterNatbox) ||
+    (modelSourceFilter.source === "anymodel" && canFilterAnyModel)
+      ? modelSourceFilter.source
+      : "all";
+  const isSourceFiltered = sourceFilter !== "all";
   const candidates = allModels.filter((model) =>
-    onlyNatbox ? isNatboxModel(model) : query.trim() || model.entry.instanceId === instance,
+    sourceFilter === "natbox"
+      ? isNatboxModel(model)
+      : sourceFilter === "anymodel"
+        ? isAnyModel(model)
+        : query.trim() || model.entry.instanceId === instance,
   );
   const results = candidates.flatMap((model) => {
     const search = birdySearch(query, model.levels);
@@ -198,11 +213,13 @@ export function BirdyModelPicker(props: {
       className="flex w-104 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl bg-popover/95 p-2 text-popover-foreground"
     >
       <div className="flex items-center justify-between gap-2">
-        {canFilterNatbox ? (
+        {canFilterNatbox || canFilterAnyModel ? (
           <NatboxModelFilter
-            onlyNatbox={onlyNatbox}
+            source={sourceFilter}
+            canFilterNatbox={canFilterNatbox}
+            canFilterAnyModel={canFilterAnyModel}
             onSelect={(value) => {
-              natbox.select(value);
+              modelSourceFilter.select(value);
               setQuery("");
               setPreview(null);
             }}
@@ -388,7 +405,7 @@ export function BirdyModelPicker(props: {
             }}
           />
         </div>
-        {!onlyNatbox &&
+        {!isSourceFiltered &&
           entries.map((entry) => (
             <Button
               key={entry.instanceId}
