@@ -44,6 +44,7 @@ import {
   resolveMacPasskeySigningConfiguration,
   resolveMergedStageDependencies,
   resolveBuildOptions,
+  stageResourceMonitor,
   stageWslRuntimeArchive,
   ancestorNodeModulesPaths,
   copyDirectoryPreservingSymlinks,
@@ -59,6 +60,8 @@ import {
   WindowsDesktopBuildPrerequisitesMissingError,
   WindowsPackagedPayloadValidationError,
   stageCursorSdkPlatformPackages,
+  ResourceMonitorDigestMismatchError,
+  TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256,
   WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT,
   WINDOWS_SERVER_ASAR_IGNORE_GLOBS,
   WINDOWS_SERVER_ASAR_RESOURCE,
@@ -1019,6 +1022,45 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         assert.deepStrictEqual(error.missing, ["python"]);
       }),
     ),
+  );
+
+  it.effect(
+    "refuses a Windows resource monitor whose digest differs from the trusted prebuilt",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const tempDir = yield* fs.makeTempDirectoryScoped({
+            prefix: "t3-resource-monitor-digest-",
+          });
+          const binaryPath = path.join(tempDir, "t3-resource-monitor.exe");
+          yield* fs.writeFileString(binaryPath, "tampered");
+
+          const error = yield* stageResourceMonitor({
+            repoRoot: "/repo",
+            stageResourcesDir: path.join(tempDir, "stage"),
+            platform: "win",
+            arch: "x64",
+            verbose: false,
+          })
+            .pipe(
+              Effect.provide(
+                ConfigProvider.layer(
+                  ConfigProvider.fromEnv({
+                    env: { T3CODE_DESKTOP_RESOURCE_MONITOR_PATH: binaryPath },
+                  }),
+                ),
+              ),
+            )
+            .pipe(Effect.flip);
+
+          assert.instanceOf(error, ResourceMonitorDigestMismatchError);
+          assert.equal(error.binaryPath, binaryPath);
+          assert.equal(error.expected, TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256);
+          assert.notEqual(error.actual, TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256);
+        }),
+      ),
   );
 
   // The fixture's t3code.exe is a text placeholder, not an executable. These

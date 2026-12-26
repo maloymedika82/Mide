@@ -174,6 +174,12 @@ export function resourceMonitorExecutableName(platform: typeof BuildPlatform.Typ
   return platform === "win" ? "t3-resource-monitor.exe" : "t3-resource-monitor";
 }
 
+// The only prebuilt resource monitor the Windows builder accepts without a local Rust/MSVC
+// toolchain. Protocol v3 (sidecarVersion 0.1.0); this digest pins the exact bytes so an
+// arbitrary external executable can never be staged silently through T3CODE_DESKTOP_RESOURCE_MONITOR_PATH.
+export const TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256 =
+  "4686C045FD6D4094B1BB7326B6E259B78F8039A762D4F15F6F63E719988CF43F";
+
 const PLATFORM_CONFIG: Record<typeof BuildPlatform.Type, PlatformConfig> = {
   mac: {
     cliFlag: "--mac",
@@ -489,6 +495,23 @@ export class ResourceMonitorBuildOutputMissingError extends Schema.TaggedError<R
 ) {
   override get message(): string {
     return `Resource monitor build for ${this.rustTarget} did not produce ${this.binaryPath}.`;
+  }
+}
+
+export class ResourceMonitorDigestMismatchError extends Schema.TaggedError<ResourceMonitorDigestMismatchError>()(
+  "ResourceMonitorDigestMismatchError",
+  {
+    binaryPath: Schema.String,
+    expected: Schema.String,
+    actual: Schema.String,
+  },
+) {
+  override get message(): string {
+    return [
+      `Refusing to reuse a Windows resource monitor whose SHA-256 does not match the trusted prebuilt: ${this.binaryPath}`,
+      `  expected: ${this.expected}`,
+      `  actual:   ${this.actual}`,
+    ].join("\n");
   }
 }
 
@@ -2115,17 +2138,21 @@ export const preflightWindowsDesktopBuild = Effect.fn("preflightWindowsDesktopBu
     const reuseResourceMonitor = yield* Config.Boolean(
       "T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR",
     ).pipe(Config.withDefault(false));
+    const resourceMonitorPath = yield* Config.String("T3CODE_DESKTOP_RESOURCE_MONITOR_PATH").pipe(
+      Config.option,
+    );
+    const hasResourceMonitor = reuseResourceMonitor || Option.isSome(resourceMonitorPath);
     const python = yield* resolvePythonForNodeGyp();
     const checks = yield* Effect.all(
       {
-        rust: reuseResourceMonitor
+        rust: hasResourceMonitor
           ? Effect.succeed(true)
           : Effect.all([
               desktopBuildProbeSucceeds(ChildProcess.make("cargo", ["--version"]), "cargo"),
               rustTargetIsInstalled(rustTarget),
             ]).pipe(Effect.map(([cargo, target]) => cargo && target)),
         python: Effect.succeed(python !== undefined),
-        msvc: reuseResourceMonitor
+        msvc: hasResourceMonitor
           ? Effect.succeed(true)
           : desktopBuildProbeSucceeds(
               ChildProcess.make("powershell.exe", [
@@ -2445,6 +2472,15 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
   }
 });
 
+const sha256File = Effect.fn("sha256File")(function* (filePath: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const hash = NodeCrypto.createHash("sha256");
+  yield* fs
+    .stream(filePath)
+    .pipe(Stream.runForEach((chunk) => Effect.sync(() => hash.update(chunk))));
+  return hash.digest("hex").toUpperCase();
+});
+
 export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* (input: {
   readonly repoRoot: string;
   readonly stageResourcesDir: string;
@@ -2460,9 +2496,37 @@ export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* 
   const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
     Config.withDefault(false),
   );
+  const resourceMonitorPath = yield* Config.String("T3CODE_DESKTOP_RESOURCE_MONITOR_PATH").pipe(
+    Config.option,
+  );
   const builtBinaries: string[] = [];
 
-  for (const rustTarget of rustTargets) {
+  if (Option.isSome(resourceMonitorPath)) {
+    if (!(yield* fs.exists(resourceMonitorPath.value))) {
+      return yield* new ResourceMonitorBuildOutputMissingError({
+        binaryPath: resourceMonitorPath.value,
+        rustTarget: rustTargets.join(","),
+        platform: input.platform,
+        arch: input.arch,
+      });
+    }
+    if (input.platform === "win") {
+      const digest = yield* sha256File(resourceMonitorPath.value);
+      if (digest !== TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256) {
+        return yield* new ResourceMonitorDigestMismatchError({
+          binaryPath: resourceMonitorPath.value,
+          expected: TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256,
+          actual: digest,
+        });
+      }
+    }
+    yield* Effect.log(
+      `[desktop-artifact] Reusing resource monitor from ${resourceMonitorPath.value} (sha256 ${TRUSTED_WINDOWS_RESOURCE_MONITOR_SHA256}).`,
+    );
+    builtBinaries.push(resourceMonitorPath.value);
+  }
+
+  for (const rustTarget of Option.isSome(resourceMonitorPath) ? [] : rustTargets) {
     if (!reuseResourceMonitor) {
       const spawnCommand = yield* resolveSpawnCommand("cargo", [
         "build",
