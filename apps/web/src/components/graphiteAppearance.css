@@ -1,0 +1,85 @@
+[data-graphite-mode] {
+  isolation: isolate;
+}
+
+[data-graphite-mode="glass"],
+[data-graphite-mode="video"] {
+  background: #201a32 url("/graphite-background.jpg") center / cover no-repeat;
+}
+
+.graphite-video {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+[data-graphite-mode]:not([data-graphite-mode="solid"])
+  [data-app-sidebar]
+  [data-slot="sidebar-inner"] {
+  background: color-mix(in srgb, var(--sidebar) var(--graphite-opacity), transparent);
+  backdrop-filter: blur(12px);
+}
+
+[data-graphite-mode]:not([data-graphite-mode="solid"]) [data-slot="sidebar-inset"] {
+  background: color-mix(in srgb, var(--background) var(--graphite-opacity), transparent);
+}
+
+[data-graphite-mode]:not([data-graphite-mode="solid"]) [data-graphite-chat-layer] {
+  background-color: transparent;
+}
+
+[data-graphite-mode="glass"] [data-slot="sidebar-inset"] {
+  backdrop-filter: blur(22px);
+}
+
+[data-graphite-mode] [data-thread-item] [aria-current]:not([aria-current="false"]) {
+  background: color-mix(in srgb, #aa9cff 19%, var(--sidebar));
+  box-shadow: inset 3px 0 #aa9cff;
+}
+
+[data-context-menu-appearance="thread"] {
+  min-width: min(16.5rem, calc(100vw - 0.5rem)) !important;
+  padding: 0.25rem;
+  border: 1px solid rgb(199 184 255 / 20%);
+  border-radius: 0.875rem !important;
+  background: linear-gradient(155deg, rgb(44 37 57 / 98%), rgb(25 22 32 / 98%));
+  box-shadow:
+    0 16px 44px rgb(0 0 0 / 48%),
+    inset 0 1px rgb(255 255 255 / 5%);
+}
+
+[data-context-menu-appearance="thread"] [role^="menuitem"] {
+  min-height: 2rem !important;
+  gap: 0.625rem !important;
+  padding-inline: 0.625rem !important;
+  border-radius: 0.5rem !important;
+  color: #f3eefb !important;
+  cursor: pointer !important;
+}
+
+[data-context-menu-appearance="thread"] [role^="menuitem"] svg {
+  color: #c3b4ef;
+}
+
+[data-context-menu-appearance="thread"] [data-highlighted],
+[data-context-menu-appearance="thread"] [aria-expanded="true"] {
+  background: rgb(182 151 255 / 17%) !important;
+}
+
+[data-context-menu-appearance="thread"] [data-context-menu-separator] {
+  margin: 0.25rem 0.625rem !important;
+  background: rgb(210 194 241 / 15%) !important;
+}
+
+[data-context-menu-appearance="thread"] [data-destructive],
+[data-context-menu-appearance="thread"] [data-destructive] svg {
+  color: #ffb4bf !important;
+}
+
+[data-context-menu-appearance="thread"] [data-destructive][data-highlighted] {
+  background: rgb(255 120 145 / 16%) !important;
+}

@@ -1,0 +1,105 @@
+@keyframes home-mascot-walk {
+  0%,
+  100% {
+    transform: translateX(0) translateY(0);
+  }
+  50% {
+    transform: translateX(18px) translateY(-2px);
+  }
+}
+
+@keyframes home-mascot-dance {
+  0%,
+  100% {
+    transform: rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(8deg) translateY(-7px);
+  }
+}
+
+[data-pixel-mascot="true"] {
+  position: relative;
+  width: 54px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-pixel-mascot-part="sprite"] {
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  animation: home-mascot-walk 1.4s steps(2, end) infinite;
+}
+
+[data-pixel-mascot="true"][data-mascot-state="dance"] [data-pixel-mascot-part="sprite"] {
+  animation: home-mascot-dance 0.42s steps(2, end) infinite;
+}
+
+[data-pixel-mascot="true"][data-mascot-state="sleep"] [data-pixel-mascot-part="sprite"] {
+  animation: none;
+  transform: translateY(5px) scaleY(0.75);
+}
+
+[data-pixel-mascot-part="face"],
+[data-pixel-mascot-part^="ear"],
+[data-pixel-mascot-part^="eye"],
+[data-pixel-mascot-part="scarf"] {
+  position: absolute;
+  display: block;
+}
+[data-pixel-mascot-part="face"] {
+  inset: 4px 2px 3px;
+  background: #f2b36f;
+  box-shadow:
+    0 0 0 2px #252238,
+    4px 4px 0 #d97b59;
+}
+[data-pixel-mascot-part="ear-left"],
+[data-pixel-mascot-part="ear-right"] {
+  top: 1px;
+  width: 6px;
+  height: 7px;
+  background: #d97b59;
+  border: 2px solid #252238;
+}
+[data-pixel-mascot-part="ear-left"] {
+  left: 2px;
+  transform: rotate(-20deg);
+}
+[data-pixel-mascot-part="ear-right"] {
+  right: 2px;
+  transform: rotate(20deg);
+}
+[data-pixel-mascot-part="eye-left"],
+[data-pixel-mascot-part="eye-right"] {
+  top: 10px;
+  width: 3px;
+  height: 3px;
+  background: #252238;
+}
+[data-pixel-mascot-part="eye-left"] {
+  left: 7px;
+}
+[data-pixel-mascot-part="eye-right"] {
+  right: 7px;
+}
+[data-pixel-mascot-part="scarf"] {
+  left: 1px;
+  right: -3px;
+  bottom: 3px;
+  height: 4px;
+  background: #e24e68;
+  box-shadow: 5px 3px 0 #e24e68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pixel-mascot-part="sprite"] {
+    animation: none;
+  }
+}

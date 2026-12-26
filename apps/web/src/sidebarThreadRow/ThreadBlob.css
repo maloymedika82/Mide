@@ -1,0 +1,42 @@
+@keyframes thread-blob-breathe {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.09) translateY(-0.5px);
+  }
+}
+
+@keyframes thread-blob-look {
+  0%,
+  40%,
+  70%,
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  45%,
+  58% {
+    transform: translateX(1px);
+    opacity: 1;
+  }
+  92%,
+  94% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-thread-blob] .thread-blob-eyes {
+    animation: thread-blob-look 11s steps(1, end) infinite;
+  }
+
+  [data-thread-blob][data-working] .thread-blob-body {
+    transform-origin: center;
+    animation: thread-blob-breathe 4s ease-in-out infinite;
+  }
+}

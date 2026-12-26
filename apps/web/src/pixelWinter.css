@@ -1,0 +1,110 @@
+@keyframes maloy-pixel-snow-drift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -44px 24px,
+      34px -28px;
+  }
+}
+@keyframes maloy-pixel-arrow-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+[data-pixel-snow-panel="true"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-pixel-snow-panel="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle, currentColor 0 1px, transparent 1.2px),
+    radial-gradient(circle, currentColor 0 1px, transparent 1.3px);
+  background-size:
+    17px 19px,
+    31px 27px;
+  animation: maloy-pixel-snow-drift 7s linear infinite;
+}
+[data-track="composer.send"] {
+  border: 1px solid rgb(255 255 255 / 18%) !important;
+  background: #090b10 !important;
+  color: #fff !important;
+  box-shadow:
+    0 2px 0 #000,
+    inset 0 1px 0 rgb(255 255 255 / 14%) !important;
+}
+[data-track="composer.send"]:enabled:hover {
+  animation: maloy-pixel-arrow-pulse 0.55s steps(2, end) infinite;
+  box-shadow:
+    0 2px 0 #000,
+    0 0 0 2px rgb(224 36 94 / 34%) !important;
+}
+[data-track="composer.send"]:disabled {
+  background: #242832 !important;
+  color: #818997 !important;
+}
+[data-maloy-pixel-logo="true"] {
+  position: relative;
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  background: #050505;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+}
+[data-maloy-pixel-logo="true"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  clip-path: polygon(
+    0 0,
+    28% 0,
+    50% 24%,
+    72% 0,
+    100% 0,
+    100% 100%,
+    74% 100%,
+    74% 48%,
+    50% 75%,
+    26% 48%,
+    26% 100%,
+    0 100%
+  );
+}
+[data-maloy-pixel-logo="true"]::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 11px;
+  height: 5px;
+  background: #ef334f;
+  box-shadow:
+    3px -3px 0 #ef334f,
+    8px 3px 0 #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-pixel-snow-panel="true"]::after,
+  [data-track="composer.send"]:enabled:hover {
+    animation: none;
+  }
+}
