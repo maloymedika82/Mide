@@ -141,8 +141,14 @@ const withoutLifecycle = (batches: ReadonlyArray<ReadonlyArray<SentEvent>>) =>
 const analyticsLayerWith = (
   client: HttpClient.HttpClient,
   policy?: ManagedPolicyDocument,
-  telemetryEnv: { readonly T3CODE_TELEMETRY_ENABLED?: boolean } = {
+  telemetryEnv: {
+    readonly T3CODE_TELEMETRY_ENABLED?: boolean;
+    readonly T3CODE_TELEMETRY_KEY?: string;
+    readonly T3CODE_TELEMETRY_HOST?: string;
+  } = {
     T3CODE_TELEMETRY_ENABLED: true,
+    T3CODE_TELEMETRY_KEY: "phc_test_key",
+    T3CODE_TELEMETRY_HOST: "http://localhost",
   },
 ) =>
   AnalyticsService.layer.pipe(
@@ -153,8 +159,6 @@ const analyticsLayerWith = (
       ConfigProvider.layer(
         ConfigProvider.fromUnknown({
           ...telemetryEnv,
-          T3CODE_TELEMETRY_KEY: "phc_test_key",
-          T3CODE_TELEMETRY_HOST: "http://localhost",
         }),
       ),
     ),
@@ -350,6 +354,29 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
+  it.effect("sends no requests when no telemetry key is configured", () =>
+    Effect.gen(function* () {
+      const requests: Array<HttpClientRequest.HttpClientRequest> = [];
+      const client = HttpClient.make((request) => {
+        requests.push(request);
+        return respondWithStatus(204)(request);
+      });
+      const runtimeLayer = analyticsLayerWith(client, undefined, {
+        T3CODE_TELEMETRY_ENABLED: true,
+      });
+
+      yield* Effect.gen(function* () {
+        const analytics = yield* AnalyticsService.AnalyticsService;
+        yield* analytics.record("test.no-key");
+        yield* analytics.record("test.no-key-anonymous", {}, { anonymous: true });
+        assert.isFalse(yield* analytics.sendNow("test.no-key-now", {}));
+        yield* analytics.flush;
+      }).pipe(Effect.provide(runtimeLayer));
+
+      assert.lengthOf(requests, 0);
+    }),
+  );
+
   it.effect("sends an anonymous event under its own id and without the install id", () =>
     Effect.gen(function* () {
       const batches = yield* sendFor(
@@ -463,7 +490,12 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           Effect.provideService(HostProcess.Environment, { GITHUB_ACTIONS: "true" }),
         );
       assert.deepEqual(yield* onCi({}), []);
-      assert.equal(withoutLifecycle(yield* onCi({ T3CODE_TELEMETRY_ENABLED: true })).length, 19);
+      assert.equal(
+        withoutLifecycle(
+          yield* onCi({ T3CODE_TELEMETRY_ENABLED: true, T3CODE_TELEMETRY_KEY: "phc_test_key" }),
+        ).length,
+        19,
+      );
     }),
   );
 

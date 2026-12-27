@@ -101,8 +101,6 @@ const ANONYMOUS_EVENT_PROPERTIES = {
   $geoip_disable: true,
 } as const;
 
-const UPCOMPUTER_POSTHOG_PROJECT_KEY = "phc_uqRUAQavAKuUny7uFxm8tqr6nyVDpdoSARKsWNzs8wBx";
-
 const DesktopBuildKindConfig = Config.Literals(
   ["dev", "localtest", "rc", "nightly", "stable"],
   "T3CODE_DESKTOP_BUILD_KIND",
@@ -122,10 +120,8 @@ export const serverBuildKind = Effect.gen(function* () {
 });
 
 const TelemetryEnvConfig = Config.all({
-  ingestKey: Config.String("T3CODE_TELEMETRY_KEY").pipe(
-    // The Up.computer PostHog project, the same one V1 reported to.
-    Config.withDefault(UPCOMPUTER_POSTHOG_PROJECT_KEY),
-  ),
+  // Forks must explicitly configure their own ingest key before telemetry can send.
+  ingestKey: Config.String("T3CODE_TELEMETRY_KEY").pipe(Config.option),
   ingestHost: Config.String("T3CODE_TELEMETRY_HOST").pipe(
     Config.withDefault("https://us.i.posthog.com"),
   ),
@@ -268,6 +264,8 @@ function serverOsFromNodePlatform(platform: string): ClientOs {
 /** @public */
 export const make = Effect.gen(function* () {
   const telemetryConfig = yield* TelemetryEnvConfig;
+  const ingestKey = Option.getOrUndefined(telemetryConfig.ingestKey);
+  const telemetryConfigured = ingestKey !== undefined;
   const hostEnvironment = yield* HostProcess.Environment;
   const awaitingShellConsent = hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
   const enabledByDefault = !isCiEnvironment(hostEnvironment);
@@ -314,7 +312,7 @@ export const make = Effect.gen(function* () {
     Effect.Services<typeof getTelemetryIdentity> | Effect.Services<typeof TelemetryOptOut.save>
   >();
   let { distinctId, installId } =
-    environmentAllowsAtStartup && policyAllows && !userOptedOut
+    telemetryConfigured && environmentAllowsAtStartup && policyAllows && !userOptedOut
       ? yield* getTelemetryIdentity
       : { distinctId: null as string | null, installId: null as string | null };
   const fileSystem = yield* FileSystem.FileSystem;
@@ -408,10 +406,10 @@ export const make = Effect.gen(function* () {
     events: ReadonlyArray<BufferedAnalyticsEvent>,
   ) {
     const sendAs = distinctId;
-    if (!(yield* telemetryEnabled) || !sendAs) return;
+    if (!telemetryConfigured || !(yield* telemetryEnabled) || !sendAs) return;
 
     const payload = {
-      api_key: telemetryConfig.ingestKey,
+      api_key: ingestKey,
       batch: events.map((event) => ({
         uuid: event.uuid,
         event: event.event,
@@ -461,7 +459,12 @@ export const make = Effect.gen(function* () {
     function* (event, properties, options) {
       const uuid = yield* crypto.uuidV7();
       const capturedAt = DateTime.formatIso(yield* DateTime.now);
-      if (!options?.anonymous && distinctId !== null && (yield* telemetryEnabled)) {
+      if (
+        telemetryConfigured &&
+        !options?.anonymous &&
+        distinctId !== null &&
+        (yield* telemetryEnabled)
+      ) {
         yield* sendBatch([
           { uuid, event, properties, capturedAt, isInternal: yield* internalDevice },
         ]);
@@ -474,8 +477,9 @@ export const make = Effect.gen(function* () {
         properties: { ...properties, ...ANONYMOUS_EVENT_PROPERTIES },
         timestamp: capturedAt,
       };
+      if (!telemetryConfigured) return false;
       yield* HttpClientRequest.post(`${telemetryConfig.ingestHost}/batch/`).pipe(
-        HttpClientRequest.bodyJson({ api_key: telemetryConfig.ingestKey, batch: [entry] }),
+        HttpClientRequest.bodyJson({ api_key: ingestKey, batch: [entry] }),
         Effect.flatMap(httpClient.execute),
         Effect.flatMap(HttpClientResponse.filterStatusOk),
         Effect.timeout(SEND_TIMEOUT),
@@ -571,7 +575,11 @@ export const make = Effect.gen(function* () {
 
   const startedAtMs = yield* Clock.currentTimeMillis;
   const enabled =
-    environmentAllowsAtStartup && policyAllows && !userOptedOut && distinctId !== null;
+    telemetryConfigured &&
+    environmentAllowsAtStartup &&
+    policyAllows &&
+    !userOptedOut &&
+    distinctId !== null;
   const { quietUntilMs, markerError, uncleanExit } = enabled
     ? yield* UncleanExit.startSession({
         stateDir: serverConfig.stateDir,

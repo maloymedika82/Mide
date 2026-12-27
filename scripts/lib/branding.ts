@@ -442,10 +442,6 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
       'branchNamePrefix: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed("upcomputer")))',
     ],
   },
-  {
-    path: "apps/server/src/telemetry/AnalyticsService.ts",
-    requires: ["Config.withDefault(UPCOMPUTER_POSTHOG_PROJECT_KEY)"],
-  },
   // UPCOMPUTER_* environment aliases at the entry points.
   { path: "apps/server/src/bin.ts", requires: ["applyUpcomputerEnvAliases(process.env)"] },
   // The CLI's own name, which help and usage lines print; the desktop app installs it as `up`.
@@ -489,7 +485,7 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   },
   {
     path: "docs/user/t3-connect-troubleshooting.md",
-    requires: ["https://github.com/krl-gr/upcomputer/issues"],
+    requires: ["https://github.com/maloymedika82/Mide/issues"],
     forbids: ["pingdotgg/t3code"],
   },
   { path: "apps/server/src/policy/policyTemplates.ts", forbids: ["app.t3.codes"] },
@@ -605,7 +601,3 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     forbids: ["runs-on: blacksmith-"],
   },
 ];
-
-/** SHA-256 of V1's Up.computer PostHog project key, so a merge cannot swap it silently. */
-export const UPCOMPUTER_POSTHOG_PROJECT_KEY_SHA256 =
-  "ce0556183b3576c308c7bbfb98609c2490a01cdd7ec27053bf2771ac6330a4ae";
