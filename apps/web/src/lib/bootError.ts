@@ -1,9 +1,9 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "up triage";
-const DOWNLOAD_URL = "https://up.computer/download/";
-const NIGHTLY_DOWNLOAD_URL = "https://github.com/krl-gr/upcomputer/releases";
-const ISSUE_URL = "https://github.com/krl-gr/upcomputer/issues/new";
+const DOWNLOAD_URL = "https://github.com/maloymedika82/Mide/releases/latest";
+const NIGHTLY_DOWNLOAD_URL = "https://github.com/maloymedika82/Mide/releases";
+const ISSUE_URL = "https://github.com/maloymedika82/Mide/issues/new";
 const LAST_FAILURE_KEY = "t3code:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;

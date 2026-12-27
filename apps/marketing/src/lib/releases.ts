@@ -1,4 +1,4 @@
-const REPO = "krl-gr/upcomputer";
+const REPO = "maloymedika82/Mide";
 
 export const RELEASE_VERSION = "0.0.42";
 export const RELEASE_TAG = `core-v${RELEASE_VERSION}`;

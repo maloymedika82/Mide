@@ -27,7 +27,7 @@ const V1 = {
   executableName: "upcomputer",
   userDataDirectory: "Up.computer",
   developmentUserDataDirectory: "Up.computer (Dev)",
-  updateRepository: "krl-gr/upcomputer",
+  updateRepository: "maloymedika82/Mide",
 } as const;
 
 // macOS also registers http and https so the app can be the default web
@@ -88,7 +88,7 @@ it.effect("packages releases with the V1 app id, schemes and update feed", () =>
       assert.equal(config.appId, V1.appId);
       assert.equal(config.productName, V1.productName);
       assert.deepStrictEqual(config.publish, [
-        { provider: "github", owner: "krl-gr", repo: "upcomputer", releaseType: "release" },
+        { provider: "github", owner: "maloymedika82", repo: "Mide", releaseType: "release" },
       ]);
     }
 
@@ -131,8 +131,8 @@ it.effect("packages releases with the V1 app id, schemes and update feed", () =>
     assert.deepStrictEqual(nightly.publish, [
       {
         provider: "github",
-        owner: "krl-gr",
-        repo: "upcomputer",
+        owner: "maloymedika82",
+        repo: "Mide",
         releaseType: "prerelease",
         channel: "nightly",
       },

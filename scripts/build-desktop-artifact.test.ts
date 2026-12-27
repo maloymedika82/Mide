@@ -548,15 +548,15 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       assert.deepStrictEqual(release.publish, [
         {
           provider: "github",
-          owner: "krl-gr",
-          repo: "upcomputer",
+          owner: "maloymedika82",
+          repo: "Mide",
           releaseType: "release",
         },
       ]);
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "krl-gr/upcomputer" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "maloymedika82/Mide" } }),
         ),
       ),
     ),

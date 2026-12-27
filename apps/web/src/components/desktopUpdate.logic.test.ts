@@ -156,10 +156,10 @@ describe("desktop update UI helpers", () => {
     "falls back to Up.computer releases for an invalid configured repository: %s",
     (repository) => {
       expect(getDesktopUpdateReleaseHistoryUrl(repository)).toBe(
-        "https://github.com/krl-gr/upcomputer/releases",
+        "https://github.com/maloymedika82/Mide/releases",
       );
       expect(getDesktopUpdateReleaseUrl("1.2.3", repository)).toBe(
-        "https://github.com/krl-gr/upcomputer/releases/tag/core-v1.2.3",
+        "https://github.com/maloymedika82/Mide/releases/tag/core-v1.2.3",
       );
     },
   );

@@ -318,7 +318,7 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
       'UPCOMPUTER_DEVELOPMENT_PROTOCOL_SCHEME = "upcomputer-dev"',
       'UPCOMPUTER_EXECUTABLE_NAME = "upcomputer"',
       'UPCOMPUTER_HOME_DIRECTORY_NAME = ".upcomputer"',
-      'UPCOMPUTER_UPDATE_REPOSITORY = "krl-gr/upcomputer"',
+      'UPCOMPUTER_UPDATE_REPOSITORY = "maloymedika82/Mide"',
       'UPCOMPUTER_SITE_URL = "https://up.computer"',
       'UPCOMPUTER_LOCAL_TEST_APP_NAME = "UpComputer Local Test"',
       'UPCOMPUTER_LOCAL_TEST_APP_ID = "computer.up.upcomputer.localtest"',
@@ -471,14 +471,14 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   // Links that send users to a repository: stars, issues and help must reach ours.
   {
     path: "apps/web/src/components/GitHubStarPrompt.tsx",
-    requires: ['REPOSITORY = "krl-gr/upcomputer"'],
+    requires: ['REPOSITORY = "maloymedika82/Mide"'],
     forbids: ["pingdotgg/t3code"],
   },
   {
     path: "apps/web/src/lib/bootError.ts",
     requires: [
-      "https://github.com/krl-gr/upcomputer/issues/new",
-      'DOWNLOAD_URL = "https://up.computer/download/"',
+      "https://github.com/maloymedika82/Mide/issues/new",
+      'DOWNLOAD_URL = "https://github.com/maloymedika82/Mide/releases/latest"',
       'FALLBACK_TRIAGE_COMMAND = "up triage"',
     ],
     forbids: ["pingdotgg/t3code", "t3.codes", "npx t3"],
@@ -496,16 +496,16 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   // Triage clones, searches and files issues in our repository at our release tags.
   {
     path: "apps/server/src/triage/TriageService.ts",
-    requires: ['"https://github.com/krl-gr/upcomputer"', "`core-v${version}`"],
+    requires: ['"https://github.com/maloymedika82/Mide"', "`core-v${version}`"],
     forbids: ["app.t3.codes", "pingdotgg/t3code"],
   },
   ...["apps/server/src/triage/triagePrompt.ts", ".github/triage/PLAYBOOK.md"].map((path) => ({
     path,
     requires: [
-      "https://raw.githubusercontent.com/krl-gr/upcomputer/main/.github/triage/PLAYBOOK.md",
+      "https://raw.githubusercontent.com/maloymedika82/Mide/main/.github/triage/PLAYBOOK.md",
       "core-v",
-      "repos/krl-gr/upcomputer --jq .node_id",
-      "https://github.com/krl-gr/upcomputer/issues/new?template=via-triage.yml",
+      "repos/maloymedika82/Mide --jq .node_id",
+      "https://github.com/maloymedika82/Mide/issues/new?template=via-triage.yml",
     ],
     forbids: ["pingdotgg/t3code", "app.t3.codes", "npx t3"],
   })),
@@ -522,7 +522,7 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   {
     path: "packages/contracts/src/environmentHttp.ts",
     requires: [
-      "https://github.com/krl-gr/upcomputer/blob/main/docs/user/t3-connect-troubleshooting.md",
+      "https://github.com/maloymedika82/Mide/blob/main/docs/user/t3-connect-troubleshooting.md",
     ],
     forbids: ["github.com/pingdotgg/t3code"],
   },

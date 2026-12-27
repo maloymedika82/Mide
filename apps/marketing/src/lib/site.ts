@@ -1,6 +1,6 @@
 import { RELEASE_VERSION } from "./releases";
 
-export const GITHUB_REPOSITORY_URL = "https://github.com/krl-gr/upcomputer";
+export const GITHUB_REPOSITORY_URL = "https://github.com/maloymedika82/Mide";
 export const LICENSE_URL = `${GITHUB_REPOSITORY_URL}/blob/main/LICENSE`;
 
 export const SOFTWARE_APPLICATION_STRUCTURED_DATA = {
