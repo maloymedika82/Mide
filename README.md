@@ -1,17 +1,25 @@
 # Mide
 
-**Your agents. Your models. Your workspace.**
+### One home for your ideas, code and AI agents.
+
+**Mide is our independently maintained project: a personal workspace that adapts to you.**
 
 [English](./README.md) | [Русский](./README.ru.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [Source](https://github.com/maloymedika82/Mide) · [Releases](https://github.com/maloymedika82/Mide/releases) · [Documentation](./docs/README.md) · [Issues](https://github.com/maloymedika82/Mide/issues)
 
-Mide is an open-source desktop workspace for coding agents, built on Up.computer and T3 Code. Bring your own providers and accounts, choose models for each conversation, and keep projects, chats and tasks together.
+Mide is an open-source desktop workspace for coding agents. Bring your own providers and accounts, choose models for each conversation, and keep projects, chats and tasks together. We are building it for people who want their own way of working with AI, without juggling a dozen separate windows.
 
-![Desktop workspace with chats, agents and a planner](./assets/readme/app-light.png)
+[**Download for Windows →**](https://github.com/maloymedika82/Mide/releases/tag/snapshot-0.0.45-nightly.20261225.801-mide.1)
 
-> The screenshots show the inherited interface. The application still uses Up.computer names in parts of the UI and installation paths.
+| Talk                                 | Build                            | Make it yours                           |
+| ------------------------------------ | -------------------------------- | --------------------------------------- |
+| Different agents and models together | Projects, code changes and tasks | Your providers, appearance and workflow |
+
+## A workspace with its own character
+
+Our current build brings maloyIDE styling, a winter theme and a pixel mascot to a practical workspace for project conversations, agents and tasks. We want a place that feels personal and enjoyable to return to, while leaving each person in control of their accounts and tools.
 
 ## Why Mide?
 
