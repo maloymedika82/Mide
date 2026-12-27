@@ -127,7 +127,7 @@ environment-scoped variables. Set that switch as a **repository** variable, and 
 | `FCM_SERVICE_ACCOUNT_JSON`   | Repository secret             | `deploy-relay.yml`                | Firebase service account JSON        |
 | `GOOGLE_SERVICES_JSON`       | Repository secret             | Android release build             | Firebase `google-services.json`      |
 
-`deploy-relay.yml` deploys the Alchemy `prod` stage on every push to `main` of `krl-gr/upcomputer`
+`deploy-relay.yml` deploys the Alchemy `prod` stage on every push to `main` of `maloymedika82/Mide`
 once the switch is set, on GitHub-hosted runners. `release.yml` reads the relay's public client
 config and the client tracing token from the deployed stack state, so deploy the relay before the
 first release with Connect.

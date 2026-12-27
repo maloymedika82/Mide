@@ -101,11 +101,11 @@ can also run agents inside WSL: choose a distro in **Settings → Sharing & acce
 
 ## Windows says "Windows protected your PC". Is that safe?
 
-That is the SmartScreen warning. The Windows installer is not code signed yet, so Windows does not
-recognize it. Select **More info**, then **Run anyway**. Download the installer only from
-[up.computer/download](https://up.computer/download/) or the
-[GitHub releases](https://github.com/krl-gr/upcomputer/releases/latest). The macOS builds are signed
-and notarized.
+Unsigned Windows applications can trigger SmartScreen. Mide currently distributes a
+prerelease application ZIP, not a signed installer. Download it only from
+[Mide Releases](https://github.com/maloymedika82/Mide/releases) and compare its SHA-256
+with the attached checksum. Read the release notes before running it. Mide does not
+currently publish macOS builds.
 
 ## How do I use Up.computer from another device?
 
@@ -152,7 +152,7 @@ managers often cause this. See [Provider setup](./install.md#providers).
 
 ## How do I give feedback or report a bug?
 
-Open an issue on [GitHub](https://github.com/krl-gr/upcomputer/issues). Search first, and keep each
+Open an issue on [GitHub](https://github.com/maloymedika82/Mide/issues). Search first, and keep each
 report to one problem. Steps to reproduce, your OS and the app version help a lot.
 
 Ideas and feature requests are welcome as issues too. For anything private, email

@@ -1,5 +1,8 @@
 # Phone app beta builds
 
+Mide does not currently publish phone builds. The following describes the inherited
+workflows, which require separate signing credentials and service configuration.
+
 Up.computer's phone apps ship as a beta: the iPhone app through TestFlight and the Android app as
 a signed APK on GitHub releases. Two workflows build them on GitHub's runners. Upstream's EAS and
 Play workflows (`mobile-eas-*`, `mobile-android-apk.yml`) run only in `pingdotgg/t3code`.
@@ -14,8 +17,9 @@ and publishes the release with it attached, so a failed Android build stops the 
 failed jobs). After every release, nightly and stable, it uploads the iPhone app to TestFlight. The
 internal "Team" group gets every build automatically; the public group gets only the stable builds we
 add to it. Both workflows can be dispatched by hand. The site links to
-`https://github.com/krl-gr/upcomputer/releases/latest/download/Up.computer-android.apk`, the newest
-stable release's APK.
+`https://github.com/maloymedika82/Mide/releases/latest/download/Up.computer-android.apk`
+would be the stable APK location once phone publishing is configured. It is not an
+available Mide download today.
 
 ## Versions
 

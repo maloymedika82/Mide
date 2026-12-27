@@ -26,14 +26,19 @@ If `up` reports a server is already running, connect with `up pair` or pass a se
 
 ## Desktop app
 
-Download Up.computer for macOS, Windows or Linux from
-[up.computer](https://up.computer/download) or from
-[GitHub Releases](https://github.com/krl-gr/upcomputer/releases). On Debian and
-Ubuntu, install the `.deb` with `sudo apt install ./Up.computer-*.deb`.
+Download Mide from [GitHub Releases](https://github.com/maloymedika82/Mide/releases).
+The current release is a Windows x64 application ZIP, not an installer. Extract it
+and run `Mide/Up.computer (Nightly).exe`. The inherited executable and profile names
+are retained. Back up existing Up.computer data and do not run both copies together.
+macOS, Linux and mobile releases are not currently published by Mide.
 
-The desktop app updates itself. The `.deb` asks for your password to install
-each update. If your desktop has no password prompt, the update fails. Download
-the new `.deb` and install it the same way.
+The Windows snapshot is version `0.0.45-nightly.20261225.801`; the published source
+tree still reports `0.0.42` and does not reproduce that snapshot. See the release
+notes for verification limits. Configure your own provider accounts and models.
+
+The snapshot points update checks to Mide, but automatic updates are not verified
+and no installer updater metadata is provided with it. Download new snapshots
+manually from Releases until an installer-based update path is tested.
 
 ### The `up` command
 

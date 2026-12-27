@@ -78,7 +78,7 @@ After fixing a permanent error, restart the host (`up service restart` or restar
 
 ## Report a problem
 
-Open an issue on [GitHub](https://github.com/krl-gr/upcomputer/issues) with:
+Open an issue on [GitHub](https://github.com/maloymedika82/Mide/issues) with:
 
 - **Copy diagnostics** from the environment's **Details**
 - Output of `up connect status` on the host

@@ -1,160 +1,94 @@
-# Up.computer
+# Mide
 
-[![Latest release](https://img.shields.io/github/v/release/krl-gr/upcomputer?label=release)](https://github.com/krl-gr/upcomputer/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/krl-gr/upcomputer/total)](https://github.com/krl-gr/upcomputer/releases)
-[![License: MIT](https://img.shields.io/github/license/krl-gr/upcomputer)](./LICENSE)
+**Your agents. Your models. Your workspace.**
 
-One desktop app for Claude Code, Codex and other coding agents. Chat, turn ideas into tasks, and let
-workers do them in the background. Free, open source, and runs on your own subscriptions.
+[English](./README.md) | [Русский](./README.ru.md)
 
-![Up.computer with bots in the sidebar, a new chat and the planner with today's tasks](./assets/readme/app-light.png)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[Source](https://github.com/maloymedika82/Mide) · [Releases](https://github.com/maloymedika82/Mide/releases) · [Documentation](./docs/README.md) · [Issues](https://github.com/maloymedika82/Mide/issues)
 
-<p>
-  <img src="./assets/readme/app-dark.png" width="49%" alt="Dark theme with bots, threads and the week in the planner">
-  <img src="./assets/readme/app-themes.png" width="49%" alt="A chat that changed the app's theme to Solarized on request">
-</p>
+Mide is an open-source desktop workspace for coding agents, built on Up.computer and T3 Code. Bring your own providers and accounts, choose models for each conversation, and keep projects, chats and tasks together.
 
-[Website](https://up.computer) · [Download](https://up.computer/download/) ·
-[Blog](https://up.computer/blog/) · [Docs](./docs/README.md) ·
-[Getting started](./docs/user/getting-started.md) · [FAQ](./docs/user/faq.md)
+![Desktop workspace with chats, agents and a planner](./assets/readme/app-light.png)
 
-## Why Up.computer
+> The screenshots show the inherited interface. The application still uses Up.computer names in parts of the UI and installation paths.
 
-- **Your agents in one place.** Claude Code, Codex, Cursor, OpenCode and more run side by side.
-  Pick the agent and model for each chat, and switch between them from one sidebar.
-- **Work that runs in the background.** Say what you want done in a chat. It becomes a task, and a
-  worker picks it up while you keep talking. Workers can hand off to each other, for example one
-  writes the code and another reviews it.
-- **Bots that remember.** Turn a chat into a bot: one permanent chat with its own memory. It answers
-  you and passes bigger jobs to workers.
-- **Your chats stay on your computer.** Threads, tasks and settings live on your machine. Your code
-  and prompts go straight to your agent's provider, not to us.
+## Why Mide?
 
-## Install
+- **One workspace for different agents.** Use Claude Code, Codex, OpenCode and other supported providers side by side instead of juggling separate windows.
+- **From a conversation to actual work.** Organize project chats, review changes, and use tasks, workers and automations for longer jobs.
+- **Your own setup.** Each person connects their own accounts, endpoints and models. No maintainer API key, account or chat history is supplied with the app.
+- **Useful context stays close.** Bots provide persistent conversations and memory; the planner brings your tasks into the same workspace.
+- **An independent release destination.** Desktop update and support links now point to this repository, rather than another maintainer's GitHub project.
 
-Download the app from [up.computer/download](https://up.computer/download/) or the
-[latest release](https://github.com/krl-gr/upcomputer/releases/latest). There are builds for macOS
-(Apple Silicon and Intel), Windows and Linux. The macOS builds are signed and notarized. The
-Windows installer is not signed yet, so SmartScreen warns you on first launch: select
-**More info**, then **Run anyway**. The app updates itself from GitHub releases.
+Availability and usage costs depend on the provider you connect. Mide does not include a paid model subscription or guarantee a free model.
 
-**No subscription needed to start.** If no agent is set up on your computer, the desktop app
-installs OpenCode on first launch and uses a free OpenCode Zen model, with no account. If you
-already use Claude Code or Codex and are signed in, the app uses that instead. See
-[First launch](./docs/user/welcome-page.md#first-launch-of-the-desktop-app).
+## Project status
 
-To use your own agents, set up the ones you want:
+**A snapshot of the working Windows application is available. A source-built Mide installer is not released yet.**
 
-- Codex: connect with ChatGPT in **Settings → Providers**, or install the
-  [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
-- Claude Code: install [Claude Code](https://claude.com/product/claude-code) and run
-  `claude auth login`.
-- Cursor: sign in from **Settings → Providers → Cursor**, or set `CURSOR_API_KEY`. No Cursor CLI
-  is needed.
-- Grok Build: install the [Grok Build CLI](https://x.ai/cli) and run `grok login`.
-- OpenCode: install [OpenCode](https://opencode.ai) and run `opencode auth login`.
-- Antigravity: install it and sign in with Google from its provider settings. No CLI is needed.
-- Pi, Kiro, Muse Code and fx: see the [provider setup table](./docs/user/install.md#providers).
-- Other agents: choose **Add provider** in **Settings → Providers** to add an agent from the
-  [ACP Registry](https://agentclientprotocol.com/get-started/registry) or a local ACP command.
+Download the [Windows x64 snapshot, 0.0.45-nightly.20261225.801](https://github.com/maloymedika82/Mide/releases/tag/snapshot-0.0.45-nightly.20261225.801-mide.1). It preserves the working installation's local application changes, with update/support destinations redirected to Mide and the previous built-in telemetry key removed. No personal chats, accounts or user database are included.
 
-Codex and Claude are on by default. Turn the others on in **Settings → Providers**.
+Extract the ZIP and run `Mide/Up.computer (Nightly).exe`. This is not an installer. It retains the existing Up.computer profile identity: back up existing data and do not run it alongside another Up.computer installation. CLI, isolated server startup and basic application startup were checked; full provider sign-in and automatic updates remain unverified. No updater manifests accompany this snapshot.
 
-Homebrew, winget and AUR are not official install paths yet.
+The published source manifests are version `0.0.42` and **do not reproduce the 0.0.45 snapshot yet**. This is the inherited source version, not a claim that these sources match the distributed application. Do not use a build from this older source as an in-place downgrade without checking database compatibility and making a backup.
 
-## What It Does
+Work completed for the independent publication:
 
-- **Chats.** Run any of your agents in project threads, with diffs of what changed. Commit, push
-  and publish repositories from the app.
-- **Tasks and workers.** Tasks have a title, a status and tags. A worker is a saved setup (agent,
-  model, instructions) that picks up tasks by status and tag. Ask in any chat and the agent creates
-  the task and the worker for you.
-- **Automations.** Create tasks on a schedule, so workers start on their own.
-- **Bots.** A permanent chat with long-lived memory that can do work itself or hand it to workers.
-- **The planner.** Your own tasks and routines, next to the workers' tasks.
-- **Computer use.** Agents get a managed browser and can see and control the desktop.
-- **Remote access.** Reach your computer from another computer or a browser with UpComputer
-  Connect, your local network or Tailscale. See [Remote access](./docs/user/remote-access.md).
+- Created a public standalone GitHub repository, without a GitHub fork relationship.
+- Redirected desktop update feeds, recovery downloads, triage and support links to `maloymedika82/Mide`.
+- Added a Windows x64 unsigned release workflow using the repository's standard `GITHUB_TOKEN`. It requires successful CI for the release commit.
+- Preserved MIT copyright notices and internal package, environment and protocol names for compatibility.
+- Removed the previous built-in product analytics key. The distributed snapshot disables telemetry by default; source builds require an explicitly configured ingestion key.
+- Published a separate snapshot of the currently working Windows application, with its precise source mismatch documented.
+- Verified dependency installation, the desktop build and focused migration tests. The full test run still has failures; a fully green suite is not claimed.
 
-Up.computer sends basic product usage events, never prompts, replies or file contents. See
-[Product usage data](./docs/user/telemetry.md) to turn them off.
+Planned features such as a redesigned model panel, additional mascot interactions and Telegram integration are not part of this migration. They will be designed and implemented separately.
 
-## Feedback
+## Getting started
 
-Found a bug or have an idea? Open an [issue on GitHub](https://github.com/krl-gr/upcomputer/issues).
-Large feature work should start with an issue before a pull request.
+Downloads are published under [Mide Releases](https://github.com/maloymedika82/Mide/releases). The current download is a prerelease application ZIP. Builds downloaded from other projects are not Mide releases.
 
-## Run From Source
+1. Open **Settings → Providers** and enable a provider you use.
+2. Install or select its runtime, then sign in or enter your own endpoint and credentials. A managed OpenCode runtime may be offered; model access still depends on your provider configuration.
+3. Add a project folder and choose a provider and model for your first conversation.
+4. Customize the workspace, tasks and appearance to suit your workflow.
 
-Requirements: Vite+ (`vp`), Node 24.13.1 or newer, Git, and at least one coding agent installed and
-signed in.
+See the [installation guide](./docs/user/install.md), [provider guides](./docs/user/install.md#providers) and [getting started](./docs/user/getting-started.md).
 
-```bash
-curl -fsSL https://vite.plus | bash   # install Vite+
-vp install
-vp run dev
+Threads and settings are stored on the machine running the environment. Requests go to the providers you select; remote environments and hosted services have their own access requirements. Local network and Tailscale access are available; a separately configured relay is needed for hosted Connect features.
+
+## Build from source
+
+Use the Node and pnpm versions pinned in [`package.json`](./package.json), plus Git and Vite+ (`vp`). Windows packaging also needs the native build tools required by the release workflow.
+
+```sh
+pnpm install
+pnpm run build:desktop
 ```
 
-Other development commands: `vp run dev:web`, `vp run dev:server`, `vp run dev:desktop` and
-`vp run dev:marketing`. See the [development runbook](./docs/operations/00_development.md) for
-worktrees, ports and test data.
+For development:
 
-## Repository Layout
+```sh
+pnpm run dev
+```
 
-- `apps/desktop`: Electron desktop shell and release integration.
-- `apps/server`: Node.js server that runs agent sessions and serves the web app.
-- `apps/web`: React/Vite app for the main product UI.
-- `apps/marketing`: Astro marketing and download site.
-- `packages/contracts`: Shared Effect Schema contracts for provider events, the WebSocket
-  protocol, settings and sessions.
-- `packages/shared`: Runtime utilities shared by server and clients.
-- `packages/client-runtime`: Client code shared by web and mobile.
-- `packages/effect-acp` and `packages/effect-codex-app-server`: Agent protocol clients.
-- `packages/provider-*`: Provider adapters.
-- `packages/source-control-*`: Git hosting integrations.
-- `packages/ssh` and `packages/tailscale`: Remote environment support.
-- `packages/tasks-*`: Tasks, workers, bots, the planner and automations.
-- `packages/computer-use-*`: Browser automation and computer use.
-- `docs`: User and operations docs.
+Use a separate home directory for testing so you do not open your daily installation's database with development code. See the [development runbook](./docs/operations/00_development.md).
 
-Not shipped by Up.computer yet:
+### Windows releases
 
-- `apps/mobile`: React Native client from upstream.
-- `infra/relay`: Connect relay from upstream.
+The **Windows Release** GitHub Action accepts a stable version such as `0.0.46`, builds Windows x64, and publishes `core-v<version>` with the installer and updater metadata. CI for that exact commit must be green first.
 
-## Relationship To T3 Code
-
-Up.computer is a fork of the open-source [T3 Code](https://github.com/pingdotgg/t3code). It keeps
-upstream's runtime, provider orchestration, contracts and desktop plumbing close to upstream, and
-builds its own product, UI and workflow layer on top.
-
-Up.computer is an unofficial project, not affiliated with or endorsed by T3 Tools, Inc. The T3 Code
-name and branding belong to them; see [TRADEMARK.md](./TRADEMARK.md).
-
-Internal names stay T3 Code's so upstream merges stay cheap: the `@t3tools/*` package scope,
-`T3CODE_*` environment variables, the `t3` CLI name and the pairing protocol. The app identity,
-protocol links, updates and data folders use Up.computer names. See
-[docs/branding.md](./docs/branding.md).
+The minimal workflow does not require signing secrets. Unsigned installers may trigger Windows SmartScreen. End-to-end installation and update testing is still required before calling a release production-ready.
 
 ## Contributing
 
-The project is early and the architecture is still settling. Small, focused bug fixes,
-reliability and performance improvements, and clear docs fixes are the easiest to review. For a
-larger product, UI or architecture change, open an issue first. Read
-[CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
+Focused fixes, clearer documentation and reproducible bug reports are welcome. Discuss larger changes in an [issue](https://github.com/maloymedika82/Mide/issues) first. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-## Security
+For security reports, use [GitHub private vulnerability reporting](https://github.com/maloymedika82/Mide/security/advisories/new) if available. Do not publish credentials or exploit details in public issues.
 
-Do not report security problems in public issues. Email **support@up.computer** instead.
+## Credits and license
 
-## License And Brand
+Mide is independently maintained software derived from Up.computer and [T3 Code](https://github.com/pingdotgg/t3code). Independent GitHub hosting does not erase that source history or imply endorsement by upstream maintainers.
 
-The source code is MIT licensed. See [LICENSE](./LICENSE). Release builds also bundle third-party
-components under their own licenses, listed in the app under
-**Settings → General → Open source licenses**.
-
-The MIT license does not grant rights to the Up.computer name, logo or visual identity. You may use
-the name to refer to this project, but not in a way that suggests endorsement or an official build
-without permission.
-
-Licensing, privacy, security or support questions: **support@up.computer**.
+The source is [MIT licensed](./LICENSE). The original notices for T3 Tools Inc. and Kirill Gurianov are preserved. Third-party components retain their own licenses. Internal `@t3tools/*`, `T3CODE_*` and `urn:t3:` identifiers intentionally remain compatible. Names and artwork may have separate trademark considerations; see [TRADEMARK.md](./TRADEMARK.md).

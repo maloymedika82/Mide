@@ -34,7 +34,7 @@ In the desktop app, change **Settings → About → Update track** to switch con
 | `npx` server                        | Stop the server and relaunch with `npx t3@<version>` and your usual flags.                            |
 
 Up.computer is not published to npm. The desktop app and its server update from
-[GitHub Releases](https://github.com/krl-gr/upcomputer/releases). Release
+[GitHub Releases](https://github.com/maloymedika82/Mide/releases). Release
 downloads for servers that run without the desktop app are not published yet, so
 updating such a server fails and it keeps running its current version.
 

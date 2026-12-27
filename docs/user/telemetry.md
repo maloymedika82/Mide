@@ -1,5 +1,13 @@
 # Product usage data and diagnostics
 
+Mide has no built-in product analytics ingestion key. Without explicitly configured
+`T3CODE_TELEMETRY_KEY`, product analytics are not delivered. The distributed Windows
+snapshot also disables telemetry by default and removes the old project key.
+The details below describe the inherited analytics capabilities if a maintainer
+configures their own ingestion service; they are not a claim that Mide collects
+these events by default. Separately configured relay services and provider APIs
+have their own data handling.
+
 Up.computer sends lightweight product usage events and relay connection traces to keep the app
 reliable and fast. Prompts, responses, file contents, and credentials are never included (unless
 you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
