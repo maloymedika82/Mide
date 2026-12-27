@@ -1,5 +1,11 @@
 # Updating Up.computer
 
+For Mide's current Windows snapshot, download updates manually from
+[Releases](https://github.com/maloymedika82/Mide/releases). No installer update
+manifest accompanies the ZIP, and end-to-end auto-update is not verified.
+The sections below describe inherited update features for future configured
+releases and connected environments, not a supported snapshot upgrade path.
+
 Up.computer clients and servers can run on different machines and must share a compatible orchestration protocol. When a server or provider is behind, the bell at the bottom of the sidebar and **Settings → Environments** handle updates. A dot on the bell means an update or a notification is waiting.
 
 ## Update everything at once
