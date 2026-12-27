@@ -36,7 +36,7 @@ concurrency:
 jobs:
   sync_gate:
     name: Skip upstream sync merges
-    if: ${{ github.repository == 'krl-gr/upcomputer' && github.ref == 'refs/heads/main' && (vars.RELAY_DOMAIN != '' || vars.RELAY_API_ZONE_NAME != '') }}
+    if: ${{ github.repository == 'maloymedika82/Mide' && github.ref == 'refs/heads/main' && (vars.RELAY_DOMAIN != '' || vars.RELAY_API_ZONE_NAME != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -73,7 +73,7 @@ jobs:
     name: Deploy production relay
     needs: sync_gate
     # A manual run from another branch would deploy that branch to production.
-    if: ${{ github.repository == 'krl-gr/upcomputer' && github.ref == 'refs/heads/main' && (vars.RELAY_DOMAIN != '' || vars.RELAY_API_ZONE_NAME != '') && needs.sync_gate.outputs.deploy == 'true' }}
+    if: ${{ github.repository == 'maloymedika82/Mide' && github.ref == 'refs/heads/main' && (vars.RELAY_DOMAIN != '' || vars.RELAY_API_ZONE_NAME != '') && needs.sync_gate.outputs.deploy == 'true' }}
     # GitHub-hosted: Blacksmith runners are not set up for the Up.computer repository.
     runs-on: ubuntu-24.04
     timeout-minutes: 15

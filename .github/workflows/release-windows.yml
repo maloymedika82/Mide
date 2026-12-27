@@ -1,0 +1,153 @@
+name: Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Core release version; published as core-vX.Y.Z"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    name: Build and publish Windows x64
+    if: github.repository == 'maloymedika82/Mide'
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - name: Require green CI for this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          for poll in $(seq 1 40); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=20" --jq '.workflow_runs')
+            passed=$(jq -r '[.[] | select(.conclusion == "success")][0].html_url // empty' <<<"$runs")
+            if [[ -n "$passed" ]]; then
+              echo "CI passed for $SHA: $passed"
+              exit 0
+            fi
+            if jq -e 'any(.[]; .status != "completed")' <<<"$runs" >/dev/null; then
+              echo "CI for $SHA is still running; checking again in 30 s."
+            elif jq -e 'length > 0' <<<"$runs" >/dev/null; then
+              failed=$(jq -r '.[0] | "\(.conclusion): \(.html_url)"' <<<"$runs")
+              echo "::error::CI did not pass for $SHA ($failed). Fix it or re-run the failed CI jobs, then dispatch the release again."
+              exit 1
+            elif (( poll > 4 )); then
+              echo "::error::CI never ran for $SHA. The release ships only a commit with a green CI run."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::CI for $SHA did not finish within 20 minutes. Dispatch the release again once it passes."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Resolve release metadata
+        id: release_meta
+        shell: bash
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          version="${VERSION_INPUT#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid stable release version: $VERSION_INPUT" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=core-v$version" >> "$GITHUB_OUTPUT"
+          echo "name=Mide Core v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: true
+
+      - name: Cache resource monitor
+        id: resource_monitor_cache
+        uses: actions/cache@v4
+        with:
+          path: native/resource-monitor/target/x86_64-pc-windows-msvc/release/t3-resource-monitor.exe
+          key: resource-monitor-x86_64-pc-windows-msvc-${{ hashFiles('native/resource-monitor/Cargo.lock', 'native/resource-monitor/Cargo.toml', 'native/resource-monitor/src/**') }}
+
+      - name: Setup Rust
+        if: steps.resource_monitor_cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install Spectre-mitigated MSVC libs
+        if: steps.resource_monitor_cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $installPath = & $vswhere -products * -latest -property installationPath
+          $setupExe = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+          $proc = Start-Process -FilePath $setupExe `
+            -ArgumentList "modify", "--installPath", "`"$installPath`"", "--add", `
+            "Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre", "--quiet", "--norestart" `
+            -Wait -PassThru -NoNewWindow
+          if ($null -eq $proc -or $proc.ExitCode -ne 0) {
+            $code = if ($null -ne $proc) { $proc.ExitCode } else { 1 }
+            Write-Error "Visual Studio Installer failed with exit code $code"
+            exit $code
+          }
+
+      - name: Align package versions to release version
+        run: node scripts/update-release-package-versions.ts "${{ steps.release_meta.outputs.version }}"
+
+      - name: Build unsigned Windows artifact
+        shell: bash
+        env:
+          T3CODE_TELEMETRY_CHANNEL: dev
+        run: |
+          set -euo pipefail
+          vp run dist:desktop:artifact \
+            --platform win \
+            --target nsis \
+            --arch x64 \
+            --build-version "${{ steps.release_meta.outputs.version }}" \
+            --verbose
+
+      - name: Verify updater assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          exe=(release/*.exe)
+          blockmaps=(release/*.blockmap)
+          manifests=(release/latest.yml)
+          [[ ${#exe[@]} -gt 0 ]] || { echo "Missing Windows installer (.exe)." >&2; exit 1; }
+          [[ ${#blockmaps[@]} -gt 0 ]] || { echo "Missing Windows blockmap." >&2; exit 1; }
+          [[ ${#manifests[@]} -eq 1 ]] || { echo "Expected exactly one latest.yml." >&2; exit 1; }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.release_meta.outputs.name }}
+          generate_release_notes: true
+          prerelease: false
+          make_latest: true
+          files: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+          fail_on_unmatched_files: true
+          token: ${{ github.token }}
